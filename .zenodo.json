@@ -1,0 +1,21 @@
+{
+  "upload_type": "dataset",
+  "title": "20,000 facts learned one after another inside a 7B model's weights: answers, LLM-judge verdicts and scripts (ZsRE, Qwen2.5-7B-Instruct)",
+  "creators": [
+    {
+      "name": "EagleAI"
+    }
+  ],
+  "description": "<p>We taught Qwen2.5-7B-Instruct the 20,000 ZsRE facts of the UltraEdit benchmark, 100 facts per session, 200 sessions in a row, without replaying old facts. The result is one plain set of weights (no retrieval, no side memory). An LLM judge graded the written answers (WILD protocol, chat context).</p> <p>Efficacy 77.67, generalization 75.58, specificity drop 1.92 points. On the same 20,000 facts with the same judge, UltraEdit scores 32.38 / 29.05. General ability: MMLU -0.95, GSM8K -2.12, ARC -2.30, IFEval -2.22, TruthfulQA -6.06 points.</p> <p>This kit holds every answer and every verdict for our model, UltraEdit, the untouched model and a RAG baseline, plus scripts to recompute or re-judge every number. Targets we set in advance, and where we missed them, are listed in README.md. A deletion test (100 facts fixed in advance) is still running; its result will be added as a new version. The method, code and weights are not included.</p> <p>Contact: manishkumar@eagleai.online</p>",
+  "version": "1.0",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "continual learning",
+    "knowledge editing",
+    "lifelong model editing",
+    "ZsRE",
+    "LLM-as-a-judge",
+    "Qwen2.5-7B-Instruct"
+  ]
+}
