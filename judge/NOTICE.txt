@@ -1,0 +1,4 @@
+prompt.txt is the LLM-judge template of the WILD evaluation ("The Mirage of Model Editing: Revisiting Evaluation
+in the Wild", Yang et al., 2025), copied word for word from github.com/WanliYoung/Revisit-Editing-Evaluation,
+easyeditor/evaluate/evaluate_utils.py (llm_judge), after .strip(). That repository is under the Apache License 2.0.
+SHA-256 of prompt.txt: ade95a7888931820f62eb6255f293acbd007a1744009a73758209496efa27440
