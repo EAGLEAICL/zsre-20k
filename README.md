@@ -4,6 +4,7 @@ EagleAI, 18 December 2026. Contact: manishkumar@eagleai.online
 
 Archived on Zenodo: https://doi.org/10.5281/zenodo.25370389 (this version) and
 https://doi.org/10.5281/zenodo.25370388 (all versions).
+Browse every answer and verdict on Hugging Face: https://huggingface.co/datasets/EagleAILabs/zsre-20k
 
 We taught Qwen2.5-7B-Instruct the 20,000 ZsRE facts of the UltraEdit benchmark, 100 facts per session, 200 sessions
 in a row, in the benchmark's own order. There is no replay of old facts: earlier facts were not trained again, with one
