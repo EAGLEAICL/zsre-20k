@@ -57,11 +57,23 @@ What the answers show:
   grades such answers INCORRECT. We did not clean or cut anything.
 - Facts taught early are kept less well than recent ones: 73.05 for sessions 1-20, against 81.45 for sessions 181-200.
 
+**Two things our set-up does that a strictly online learner would not** (we committed in advance to state these in every
+report):
+- Before session 1, a set-up step reads the list of all 20,000 subjects once (their names, not their answers).
+  - It uses the list to leave out generic check questions about any of those subjects.
+  - It writes helper questions from the facts of sessions 1-6 and uses them from session 1 on. These are questions
+    about other entities of the same kind, answered by the untouched model.
+- No fact's answer is trained before its own session. A later version will build these pools session by session.
+
 ## Still running
 
 A deletion test runs on the same model. After session 200, 100 facts are removed, and we check that the model then
 behaves as if it had never learned them. We will add the result here as a new version, whatever it is. We expect it
 around 21 December 2026.
+
+When the result comes, "exact" will mean exact with respect to the deleted facts' own training rows. Helper
+questions written from those facts stay in training; they are about other entities and carry the untouched model's
+answers. So the model will not be identical to one that never saw the 100 facts.
 
 The 100 facts were fixed before the run started (15 December):
 - the rule is `sorted(random.Random(20261214).sample(range(20000), 100))`;
