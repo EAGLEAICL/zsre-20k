@@ -1,9 +1,8 @@
 # 20,000 facts learned one after another, inside a 7B model's weights
 
-EagleAI. Version 1.0, 18 December 2026; version 1.1, 25 December 2026 (adds the deletion result). Contact: manishkumar@eagleai.online
+EagleAI. Version 1.0, 18 December 2026; version 1.1, 25 December 2026 (adds the deletion result); version 1.2, 25 December 2026 (adds the independent-judge addendum). Contact: manishkumar@eagleai.online
 
-Archived on Zenodo: https://doi.org/10.5281/zenodo.25627314 (this version) and
-https://doi.org/10.5281/zenodo.25370388 (all versions).
+Archived on Zenodo: https://doi.org/10.5281/zenodo.25370388 (all versions; the record it resolves to carries this release's own version DOI).
 Browse every answer and verdict on Hugging Face: https://huggingface.co/datasets/EagleAILabs/zsre-20k
 
 We taught Qwen2.5-7B-Instruct the 20,000 ZsRE facts of the UltraEdit benchmark, 100 facts per session, 200 sessions
