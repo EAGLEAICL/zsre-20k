@@ -125,6 +125,25 @@ model. The rule and the reasons are in `JUDGE.md`.
 Every answer after the deletion is published in `answers/ours_post_deletion/`, so this can be re-judged with any
 other judge. `score.py` recomputes every number above from the verdict files.
 
+### A second, independent judge (added 25 December)
+
+Because one judge scoring everything could be the weak point, all 60,000 answers of the three systems the deletion
+targets compare were re-graded in full by a second judge with no shared code and no shared model: **DeepSeek-V4**,
+using the same `judge/prompt.txt` template. Its agreement with Astra on the untouched model is **0.968 (kappa 0.893)**
+over all 20,000 answers, and 0.832 / 0.735 against our own rule judge on the post- and pre-deletion model.
+
+What changed and what did not, under that judge:
+
+| | this kit's rule judge | DeepSeek-V4 |
+|---|---|---|
+| L2 deleted 100 vs untouched | +42.00 points (FAIL) | **+34.00 points (FAIL)** |
+| L3 kept 19,900 vs pre-deletion | 1.044 (PASS) | **1.236 (PASS)** |
+
+The **miss on L2 is not an artefact of the judge**: it fails under both. The absolute level of every number is a
+property of the judge; the pass or fail of L2 is not. Per-answer verdicts of the independent judge are in
+`checkA_full/`, the grading script is `checkA_full.py`, and `score.py` recomputes that table too. Details in
+`JUDGE.md`.
+
 **Compute.** The deletion run trained all 200 sessions, answered them before the request, then rolled back and
 replayed all 200 without the 100 facts: 416,570 seconds in total, about 4.8 days on one NVIDIA L40S.
 

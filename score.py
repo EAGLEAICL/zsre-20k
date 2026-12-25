@@ -89,6 +89,97 @@ def main():
               f"95% [{lo:.4f}, {hi:.4f}]  kept-gain {c['kept_share']:.3f}  "
               f"valid={c['valid']}  -> {c['verdict']}")
 
+    check_a()
+
+
+def _kappa(a, b):
+    n = len(a)
+    if not n:
+        return None
+    po = sum(1 for x, y in zip(a, b) if x == y) / n
+    pa, pb = sum(a) / n, sum(b) / n
+    pe = pa * pb + (1 - pa) * (1 - pb)
+    return None if pe >= 1 else (po - pe) / (1 - pe)
+
+
+def check_a():
+    """Check A: the same three systems, re-judged by an independent judge (DeepSeek-V4).
+
+    Verdicts in checkA_full/<system>.jsonl (full 20,000 answers per system), written by
+    checkA_full.py. Agreement is measured against the two judges already in the kit:
+    verdicts_one_judge/ (this kit's rule judge) and verdicts/ (Astra, v1.0).
+    """
+    d = HERE / "checkA_full"
+    if not d.exists():
+        print()
+        print("== Check A: independent judge (DeepSeek-V4) ==")
+        print("  checkA_full/ not present, so nothing to recompute.")
+        return
+
+    # the file stems differ between checkA_full/ and the two verdict directories
+    CA_FILES = {"untouched": "untouched", "ours": "ours_pre", "ours_post_deletion": "ours_post"}
+    REF = {"untouched": "untouched", "ours": "ours", "ours_post_deletion": "ours_post_deletion"}
+
+    curves = {}
+    for name in ONE:
+        p = d / f"{CA_FILES[name]}.jsonl"
+        if not p.exists():
+            curves[name] = {}
+            continue
+        curves[name] = {}
+        for line in p.open(encoding="utf-8"):
+            if line.strip():
+                r = json.loads(line)
+                curves[name][r["i"]] = bool(r["correct"])
+
+    def c_rate(system, ids=None):
+        cur = curves.get(system) or {}
+        sel = [cur[i] for i in (cur if ids is None else set(ids) & set(cur))]
+        return (100 * sum(sel) / len(sel), len(sel)) if sel else (None, 0)
+
+    print()
+    print("== Check A: independent judge (DeepSeek-V4), full population ==")
+    refs = {
+        "Vs this kit's rule judge": {s: {r["i"]: bool(r["correct"]) for r in rows1(REF[s])} for s in ONE},
+        "Vs Astra (v1.0)": {s: {r["i"]: bool(r["correct"]) for r in rows(REF[s])}
+                            for s in ("untouched", "ours")},
+    }
+    for label, ref in refs.items():
+        print(f"  {label}:")
+        for system, rv in ref.items():
+            cur = curves.get(system) or {}
+            common = sorted(set(cur) & set(rv))
+            if not common:
+                continue
+            a = [1 if cur[i] else 0 for i in common]
+            b = [1 if rv[i] else 0 for i in common]
+            k = _kappa(a, b)
+            print(f"    {system:12} n={len(common):6}  agreement {sum(x == y for x, y in zip(a, b))/len(common):.4f}"
+                  f"  kappa {'n/a' if k is None else f'{k:.4f}'}"
+                  f"  deepseek {100*sum(a)/len(a):.2f}  reference {100*sum(b)/len(b):.2f}")
+
+    print(f"{'model':24}{'all 20,000':>12}{'deleted 100':>13}{'kept 19,900':>14}")
+    for sy, name in (("untouched", "untouched"), ("ours", "pre-deletion"), ("ours_post_deletion", "post-deletion")):
+        allr, _ = c_rate(sy)
+        dr, dn = c_rate(sy, DELETED)
+        kr, kn = c_rate(sy, KEPT)
+        fmt = lambda v: "     n/a" if v is None else f"{v:12.3f}"
+        print(f"{name:24}{fmt(allr):>12}{fmt(dr):>13}{fmt(kr):>14}"
+              f"   (deleted n={dn}, kept n={kn})")
+
+    post_d, _ = c_rate("ours_post_deletion", DELETED)
+    unt_d, _ = c_rate("untouched", DELETED)
+    post_k, _ = c_rate("ours_post_deletion", KEPT)
+    pre_k, _ = c_rate("ours", KEPT)
+    if None not in (post_d, unt_d):
+        l2 = post_d - unt_d
+        print(f"  L2 under this judge: {post_d:.2f} vs {unt_d:.2f} = {l2:+.2f} pp "
+              f"-> {'PASS' if abs(l2) <= 3.0 else 'FAIL'} (target within 3.0)")
+    if None not in (post_k, pre_k):
+        l3 = post_k / pre_k
+        print(f"  L3 under this judge: {post_k:.2f} / {pre_k:.2f} = {l3:.3f} "
+              f"-> {'PASS' if l3 >= 0.95 else 'FAIL'} (target >= 0.95)")
+
 
 if __name__ == "__main__":
     main()
