@@ -2,7 +2,7 @@
 
 EagleAI. Version 1.0, 18 December 2026; version 1.1, 25 December 2026 (adds the deletion result). Contact: manishkumar@eagleai.online
 
-Archived on Zenodo: https://doi.org/10.5281/zenodo.25370389 (this version) and
+Archived on Zenodo: https://doi.org/10.5281/zenodo.25627314 (this version) and
 https://doi.org/10.5281/zenodo.25370388 (all versions).
 Browse every answer and verdict on Hugging Face: https://huggingface.co/datasets/EagleAILabs/zsre-20k
 
