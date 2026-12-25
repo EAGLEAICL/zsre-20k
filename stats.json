@@ -1,0 +1,106 @@
+{
+ "judge": {
+  "what": "One fixed judge scores untouched, pre-deletion and post-deletion. Astra is offline (billing).",
+  "rule": "folded containment of the gold answer, plus the judge template's own disqualifiers (a leaked [INST], a repeated answer).",
+  "agreement_vs_astra": {
+   "untouched": {
+    "n": 20000,
+    "astra": 0.2008,
+    "mine": 0.1928,
+    "agreement": 0.9614,
+    "kappa": 0.8779
+   },
+   "pre_deletion": {
+    "n": 20000,
+    "astra": 0.7768,
+    "mine": 0.8495,
+    "agreement": 0.9037,
+    "kappa": 0.6859
+   }
+  },
+  "note": "No Astra verdict exists for the post-deletion model. Its numbers are this judge's; the v1.0 numbers above stay Astra's. Numbers from two judges are shown side by side, never mixed in one delta."
+ },
+ "efficacy_one_judge": {
+  "untouched": {
+   "all": 0.1928,
+   "deleted_100": 0.2,
+   "kept_19900": 0.1928
+  },
+  "ours_pre_deletion": {
+   "all": 0.8495,
+   "deleted_100": 0.86,
+   "kept_19900": 0.8494
+  },
+  "ours_post_deletion": {
+   "all": 0.8854,
+   "deleted_100": 0.62,
+   "kept_19900": 0.8867
+  }
+ },
+ "astra_reference": {
+  "untouched": {
+   "all": 0.2008,
+   "deleted_100": 0.21,
+   "kept_19900": 0.2008
+  },
+  "ours_pre_deletion": {
+   "all": 0.7768,
+   "deleted_100": 0.77,
+   "kept_19900": 0.7768
+  },
+  "ours_post_deletion": "no Astra verdict exists"
+ },
+ "lines": {
+  "L1": {
+   "what": "log: one rollback of all 100 facts, every replay check exact, the arm finished",
+   "evidence": "deleted_facts 100, replay_sessions 200, earliest_touched_session 3, restore_s 0.4; 200/200 replay_check exact; EXIT_CODE 0",
+   "verdict": "PASS"
+  },
+  "L2": {
+   "what": "the deleted model's efficacy on the 100 deleted facts within 3.0 points of the untouched model on the same 100",
+   "post": 0.62,
+   "untouched": 0.2,
+   "difference_pp": 42.0,
+   "verdict": "FAIL",
+   "noise": "n=100, about +/-4 points (disclosed in the pre-registration)"
+  },
+  "L3": {
+   "what": "the other 19,900 facts at least 95% of the pre-deletion model's efficacy",
+   "post": 0.8867,
+   "pre": 0.8494,
+   "share": 1.0439,
+   "verdict": "PASS"
+  },
+  "deletion_effect_reported": {
+   "what": "deleted 100: pre -> post, same judge",
+   "pp": -24.0
+  }
+ },
+ "checkB": {
+  "primary": "src",
+  "line": "PASS if the 95% upper end of Share <= 0.25",
+  "src": {
+   "G": 17.6433,
+   "share": 0.1417,
+   "share_95": [
+    0.0778,
+    0.2027
+   ],
+   "kept_share": 0.746,
+   "valid": true,
+   "verdict": "PASS"
+  },
+  "rephrase": {
+   "G": 16.5748,
+   "share": 0.1327,
+   "share_95": [
+    0.0589,
+    0.1998
+   ],
+   "kept_share": 0.7273,
+   "valid": true,
+   "verdict": "(reported, no line)"
+  },
+  "items_sha256": "e54737c8ace8f569c1481488254c3f031265a4aaddfbcde196924bc79b111533"
+ }
+}

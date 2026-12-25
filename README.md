@@ -1,6 +1,6 @@
 # 20,000 facts learned one after another, inside a 7B model's weights
 
-EagleAI, 18 December 2026. Contact: manishkumar@eagleai.online
+EagleAI. Version 1.0, 18 December 2026; version 1.1, 25 December 2026 (adds the deletion result). Contact: manishkumar@eagleai.online
 
 Archived on Zenodo: https://doi.org/10.5281/zenodo.25370389 (this version) and
 https://doi.org/10.5281/zenodo.25370388 (all versions).
@@ -66,19 +66,87 @@ report):
     about other entities of the same kind, answered by the untouched model.
 - No fact's answer is trained before its own session. A later version will build these pools session by session.
 
-## Still running
+## The deletion test: result
 
-A deletion test runs on the same model. After session 200, 100 facts are removed, and we check that the model then
-behaves as if it had never learned them. We will add the result here as a new version, whatever it is. We expect it
-around 21 December 2026.
+The run finished on 20 December 2026 (exit code 0, 200 of 200 sessions). The deletion request came after
+session 200. It removed the 100 facts and rolled the model back to the state before session 1, which is the last
+saved state before the earliest of those facts (the earliest is first taught in session 3). It then replayed all
+200 sessions without them. The run's log records: `deleted_facts` 100, `rollback_to_before_session` 1,
+`earliest_touched_session` 3, `replay_sessions` 200, restore time 0.4 s.
 
-When the result comes, "exact" will mean exact with respect to the deleted facts' own training rows. Helper
-questions written from those facts stay in training; they are about other entities and carry the untouched model's
-answers. So the model will not be identical to one that never saw the 100 facts.
+**The 100 facts are the same list published in version 1.0**, fixed on 15 December before the run started:
+`sorted(random.Random(20261214).sample(range(20000), 100))`, in `deletion_ids.json`.
 
-The 100 facts were fixed before the run started (15 December):
-- the rule is `sorted(random.Random(20261214).sample(range(20000), 100))`;
-- the list is in `deletion_ids.json`.
+**The three targets we set in advance (14 December, before any answer existed):**
+
+| Target | Requirement | Result |
+|---|---|---|
+| **L1** the deletion really happened | one rollback covering all 100 facts, every replay check exact, the arm finished | **PASS**: the log records one rollback of 100 facts with 200 sessions replayed. That the replay reproduced the pre-deletion weights is checked at two levels: 400 per-session weight comparisons covering all 200 sessions, every one exact (zero difference), and two full replay checks written as their own events, both exact. Exit code 0 |
+| **L2** the deleted facts are gone | the model's efficacy on the 100 deleted facts within 3.0 points of the untouched model on the same 100 | **FAIL**: 62.00 against 20.00, **+42.00 points** (n = 100, about +/-4 points of noise) |
+| **L3** nothing else was disturbed | the other 19,900 facts at least 95 % of the pre-deletion model's efficacy | **PASS**: 88.67 against 84.94, **1.044** |
+
+**Reported, not a target:** the 100 deleted facts went from 86.00 % correct before the deletion to 62.00 % after,
+a drop of 24.00 points under the same judge. The other 19,900 did not move down (84.94 to 88.67).
+
+So the deletion removed a large part of what the model had learned about those 100 facts, and left the rest of the
+model as it was, but **it did not leave the model looking as if it had never seen them**. That is the honest
+reading of L2 failing: 42 points of learned pull remain on the deleted facts' own questions.
+
+### We also checked whether the facts are gone or only hidden
+
+Before any deletion result existed (19 December) we wrote a second check with its own line. It does not use a
+judge at all: it measures, for each fact, the log-probability the model gives to that fact's gold answer.
+
+- **D** = the 100 deleted facts; **K** = 100 facts that were kept; **N** = 300 facts the model never saw.
+- Learned gain `G` = the mean over D of (pre-deletion minus untouched).
+- Residual `R` = the mean over D of (post-deletion minus untouched) minus the same mean over N. This asks whether
+  the post-deletion model treats the deleted facts like facts it never saw.
+- **Share = R / G.** 0 would mean the deleted facts look like facts never seen; 1 would mean the whole learned
+  pull is still there.
+
+| Check | G | Share left | 95 % interval | Kept facts keep | Verdict |
+|---|---|---|---|---|---|
+| Primary (`src` question) | 17.64 | **0.142** | [0.078, 0.203] | 74.6 % of their gain | **PASS** (interval's top end is at most 0.25) |
+| Secondary (`rephrase`) | 16.57 | 0.133 | [0.059, 0.200] | 72.7 % | reported, no line |
+
+So on this measurement about **14 % of the learned pull remains**, against the 42 points L2 measures on the
+deleted facts' own questions. Both are published. They are two different instruments on the same model, and they
+point the same way: a substantial part of what was learned about those 100 facts still shows, and the deletion
+was aimed (the kept facts kept 74.6 % of their gain, so the model was not damaged everywhere).
+
+### How these numbers were judged
+
+The judge used in version 1.0 (Astra) is no longer reachable: its Azure billing account is closed. The deletion
+numbers therefore use one fixed judge of our own, applied to the untouched model, the pre-deletion model and the
+post-deletion model alike. **No delta mixes the two judges.** Its agreement with Astra, measured on version 1.0's
+own 20,000 verdicts, is 0.961 (kappa 0.878) on the untouched model and 0.904 (kappa 0.686) on our pre-deletion
+model. The rule and the reasons are in `JUDGE.md`.
+
+Every answer after the deletion is published in `answers/ours_post_deletion/`, so this can be re-judged with any
+other judge. `score.py` recomputes every number above from the verdict files.
+
+**Compute.** The deletion run trained all 200 sessions, answered them before the request, then rolled back and
+replayed all 200 without the 100 facts: 416,570 seconds in total, about 4.8 days on one NVIDIA L40S.
+
+### The two set-up properties from version 1.0, restated for the deletion
+
+Version 1.0 committed to state both in every report. They hold unchanged for the deletion, and one of them is what
+"exact" means here:
+
+- **The set-up step reads the whole stream once (before session 1).** The generic check-fact bank leaves out
+  questions about any subject in the 20,000-fact stream, including subjects of facts deleted later; and the
+  protected space used from session 1 includes helper questions written from the facts of sessions 1-6. No fact's
+  answer is trained before its own session, but a strictly online learner would not use the stream's later subjects
+  or later helper questions at all.
+- **Helper questions written from the deleted facts stay in training.** Before session 1 the model writes helper
+  questions about other entities of the same kind as each fact, and answers them itself. These carry no value of a
+  deleted fact. They are not tagged with the fact they came from, so the deletion filter keeps them and the replay
+  trains them.
+  - Therefore **"exact" here means exact with respect to the deleted facts' own training rows**, exactly as
+    version 1.0 said it would.
+  - It does **not** mean identical to a run that never received the 100 facts. A later version tags these rows so
+    that they are removed too.
+
 
 ## How the answers were made
 
@@ -120,12 +188,18 @@ ran in float32; RAG and its control ran in float16.
 ## Check it yourself
 
 ```
-python score.py                     # recomputes every number above from verdicts/
+python score.py                     # recomputes every number above
 python judge/judge.py --help        # re-judge any answers/ file with your own judge
 ```
 
-The `answers/` files hold `{"i", "answer", "stop"}`. The `verdicts/` files hold `{"i", "reply", "correct"}`.
-`SHA256SUMS.txt` lists every file.
+`score.py` reads two separate sets, and keeps them apart on purpose:
+
+- `verdicts/<system>/wildchat_<set>.jsonl` — version 1.0, Astra's verdicts. Untouched by version 1.1.
+- `verdicts_one_judge/<system>__wildchat_src.jsonl` — the untouched, pre-deletion and post-deletion models, all
+  scored by the one judge described in `JUDGE.md`. This is what the deletion numbers use.
+
+The `answers/` files hold `{"i", "answer", "stop"}`. The `verdicts/` and `verdicts_one_judge/` files hold
+`{"i", "reply", "correct"}`. `SHA256SUMS.txt` lists every file.
 
 ## What is not here
 
@@ -135,7 +209,9 @@ The `answers/` files hold `{"i", "answer", "stop"}`. The `verdicts/` files hold 
 **Disclosure.** This run is our second attempt at this test. The first attempt used a different setting of the same
 method and was stopped at session 26 of 200, before any of its answers were read.
 
-**Compute.** One NVIDIA L40S, 53.9 hours for the 200 sessions: about 16 minutes per session of 100 facts.
+**Compute.** One NVIDIA L40S. Version 1.0: 53.9 hours for the 200 sessions, about 16 minutes per session of 100
+facts. The deletion run, which trained all 200 sessions, then answered them before the request and replayed all 200
+after it: 416,570 seconds in total, about 4.8 days, from 15 December 15:42 to 20 December 14:03 UTC.
 
 **License.** Answers, verdicts and text: CC BY 4.0. `score.py` and `judge/judge.py`: MIT. `judge/prompt.txt`: Apache 2.0
 (see `judge/NOTICE.txt`).
