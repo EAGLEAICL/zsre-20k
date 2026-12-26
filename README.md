@@ -65,6 +65,15 @@ report):
     about other entities of the same kind, answered by the untouched model.
 - No fact's answer is trained before its own session. A later version will build these pools session by session.
 
+> **Correction, 26 December 2026.** The 100 deleted facts were selected as 100 *row indices*, and this
+> benchmark contains the same fact several times under different phrasings. 80 of those 100 rows have a
+> *kept* row whose gold answer is identical. Split on that: on the 20 clean rows the post-deletion model
+> answers 0.00% and the untouched model answers 0.00% (delta 0.00); on the 80 contaminated rows it still
+> answers 77.50%. So the sentence below, "it did not leave the model looking as if it had never seen them",
+> is true only of the rows where the fact was never deleted. The L2 verdict stays FAIL as pre-registered,
+> but it no longer measures what it was read to measure. Full detail, including three other corrections to
+> this document, is in `ERRATUM-2026-12-26.md`.
+
 ## The deletion test: result
 
 The run finished on 20 December 2026 (exit code 0, 200 of 200 sessions). The deletion request came after
