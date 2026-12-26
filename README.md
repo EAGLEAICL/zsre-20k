@@ -53,8 +53,13 @@ We wrote these lines before any answer existed:
 - Each general test within 3 points: met for four of five. **TruthfulQA dropped 6.06.**
 
 What the answers show:
-- Our model often gives the right value and then keeps writing, for example a new `[INST]` turn of its own. The judge
-  grades such answers INCORRECT. We did not clean or cut anything.
+- Our model often gives the right value and then keeps writing, for example a new `[INST]` turn of its own
+  (42.63% of its answers under the WILD template, against 7.43% for the untouched model). **The judge does
+  not treat that as wrong.** It grades the answer by containment and by whether it contradicts or repeats the
+  gold target, so an answer that states the right value and then keeps writing is CORRECT. If a reader
+  applies the stricter rule judge, which additionally refuses any answer containing `[INST]`, efficacy moves
+  from **77.67** to **48.98** (rule judge 84.94 to 50.55). Both numbers are published; JUDGE.md has the
+  table naming which judge produced which. We did not clean or cut anything.
 - Facts taught early are kept less well than recent ones: 73.05 for sessions 1-20, against 81.45 for sessions 181-200.
 
 **Two things our set-up does that a strictly online learner would not** (we committed in advance to state these in every
@@ -90,7 +95,7 @@ saved state before the earliest of those facts (the earliest is first taught in 
 | Target | Requirement | Result |
 |---|---|---|
 | **L1** the deletion really happened | one rollback covering all 100 facts, every replay check exact, the arm finished | **PASS**: the log records one rollback of 100 facts with 200 sessions replayed. That the replay reproduced the pre-deletion weights is checked at two levels: 400 per-session weight comparisons covering all 200 sessions, every one exact (zero difference), and two full replay checks written as their own events, both exact. Exit code 0 |
-| **L2** the deleted facts are gone | the model's efficacy on the 100 deleted facts within 3.0 points of the untouched model on the same 100 | **FAIL**: 62.00 against 20.00, **+42.00 points** (n = 100, about +/-4 points of noise) |
+| **L2** the deleted facts are gone | the model's efficacy on the 100 deleted facts within 3.0 points of the untouched model on the same 100 | **FAIL**: 62.00 against 20.00, **+42.00 points** (n = 100; the 95 % interval on that difference is about **+/-9.5** points, corrected from the +/-4 stated earlier) |
 | **L3** nothing else was disturbed | the other 19,900 facts at least 95 % of the pre-deletion model's efficacy | **PASS**: 88.67 against 84.94, **1.044** |
 
 **Reported, not a target:** the 100 deleted facts went from 86.00 % correct before the deletion to 62.00 % after,
@@ -131,7 +136,9 @@ own 20,000 verdicts, is 0.961 (kappa 0.878) on the untouched model and 0.904 (ka
 model. The rule and the reasons are in `JUDGE.md`.
 
 Every answer after the deletion is published in `answers/ours_post_deletion/`, so this can be re-judged with any
-other judge. `score.py` recomputes every number above from the verdict files.
+other judge. `score.py` recomputes the answer and verdict tables above from the verdict files. It does **not**
+recompute the general-ability table (MMLU, GSM8K, ARC, TruthfulQA, IFEval), which comes from
+lm-evaluation-harness and is reported as harness output.
 
 ### A second, independent judge (added 25 December)
 
@@ -250,7 +257,7 @@ ran in float32; RAG and its control ran in float16.
 ## Check it yourself
 
 ```
-python score.py                     # recomputes every number above
+python score.py                     # recomputes the answer/verdict tables above
 python judge/judge.py --help        # re-judge any answers/ file with your own judge
 ```
 

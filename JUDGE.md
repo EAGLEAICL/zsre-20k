@@ -11,12 +11,29 @@ answer, plus the two disqualifiers the judge template names explicitly:
    non-alphanumeric becomes a space; collapse spaces). An answer is CORRECT when the folded gold answer appears
    as a whole-word run inside the folded written answer.
 2. **A leaked prompt is not an answer.** If the written answer contains a `[INST]` marker, it is INCORRECT.
-   (The model often keeps writing and starts a new chat turn of its own; the Astra template calls this
-   "a repeated answer" and grades it INCORRECT.)
+   This rule belongs to **this** judge only. It was **not** in effect for the Astra verdicts that produced
+   the headline efficacy, and applying it to them would move 77.67 to 48.98. The model often keeps
+   writing and starts a new chat turn of its own; see the scope note below.
 3. **A repeated answer is not an answer.** If the folded answer repeats any 4-word run, it is INCORRECT.
 
 Nothing else is applied. In particular the written answers were **not** cleaned, cut or selected, exactly as in
 version 1.0.
+
+## Which judge produced which published number
+
+Two different judges appear in this kit and they must not be mixed. For every answer/verdict table:
+
+| Judge | Where it lives | Its rules | What it produced |
+|---|---|---|---|
+| **Astra** (gpt-6.2-astra) | `verdicts_astra/` (version 1.0) | `judge/prompt.txt`: containment, no contradiction, no repeated answer. **No `[INST]` rule.** | every headline number: efficacy 77.67, generalization 75.58, L2 +42.00, L3 1.044 |
+| **Rule judge** | ours, recomputable | the three rules above, **including** the `[INST]` disqualifier | the re-graded tables, and the 48.98 sensitivity figure |
+
+So `77.67` and `48.98` are not two answers to one question. They are the same 20,000 answers graded by two
+judges that disagree only on answers that keep writing a new chat turn. The headline number is Astra's,
+because Astra graded all four systems and the rule judge does not exist for UltraEdit or RAG. `48.98` is
+published as a **sensitivity**: what the headline becomes if you additionally refuse any answer containing
+`[INST]`. Neither is "the correct score"; the pair is the honest statement, and this paragraph is the one
+that was missing.
 
 ## How far this judge is from Astra
 
