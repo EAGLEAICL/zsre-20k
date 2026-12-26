@@ -127,6 +127,51 @@ every number here is a property of one judge; the pass or fail of L2 is not. L1,
 
 adding this judge.
 
+## Check C: the same questions under the model's own chat template
+
+The deletion and result numbers above are all produced from prompts rendered with the **Llama-2 WILD chat template**
+(`<s>[INST] <<SYS>> ... <</SYS>>\n\n{question} [/INST]</s>`), because that is what the WILD protocol and the
+`post_eval_wild.py` harness use for every model. Our model answers those prompts correctly and then keeps writing:
+**42.63%** of its src answers contain a fresh `[INST]` turn, against **7.43%** for the untouched model. Because a
+verdict rule may treat a `[INST]` marker as "not an answer", part of the measured efficacy can be a property of the
+template rather than of the model.
+
+This was raised by Wanli Yang (author of the WILD protocol) in the public thread
+`WanliYoung/Revisit-Editing-Evaluation#3`. We ran it.
+
+Method: the same harness (`post_eval_wild.py`, imported so nothing is re-typed), the same decoding (fp32, greedy,
+`max_new_tokens` 50, stop strings `.`/newline/eos, repetition penalty from the untouched model's generation config),
+the same 20,000 `src` questions — and one change: the prompt is rendered with the tokenizer's own chat template
+(`apply_chat_template(..., add_generation_prompt=True)`, the harness's `OWNCHAT` context) instead of `WILDCHAT`.
+
+Verdict rule for this section: a single fully specified rule, `fold(gold)` contained as a whole-word run inside
+`fold(answer)`, with `fold` = lower-case, every non-`[0-9a-z ]` character becomes a space, collapse spaces, strip.
+No `[INST]` and no repeat disqualifier. It is therefore **not** comparable with the rule judge above; it is the same
+rule applied to both templates and to all three models, which is what makes the comparison fair. `checkC_native_template.py`
+reproduces every number below from `answers_native/`.
+
+| Model | template | `[INST]` in answers | containment |
+|---|---|---|---|
+| untouched | WILD (Llama-2) | 7.43% | 19.32 |
+| untouched | **own (Qwen)** | **0.00%** | 16.68 |
+| pre-deletion | WILD (Llama-2) | 42.63% | 87.61 |
+| pre-deletion | **own (Qwen)** | **0.00%** | **93.73** |
+| post-deletion | WILD (Llama-2) | 16.02% | 90.14 |
+| post-deletion | **own (Qwen)** | **0.00%** | **93.98** |
+
+Reading it plainly:
+- Under the model's own template the trained model scores **93.73 / 93.98** containment with **zero** `[INST]`
+  contamination, against 87.61 / 90.14 under the WILD template. The gap is the template, not the learning.
+- The untouched model moves the *other* way (19.32 -> 16.68): the WILD template's Llama-2 preamble happens to elicit
+  a few more correct short answers from the base model than Qwen's own template does.
+- Because the baseline also moves, the *difference* between trained and untouched shrinks less than the raw
+  trained numbers suggest: 68.3 points of gain under the WILD template, 77.1 points under the own template.
+- Nothing here replaces the published numbers. The published table stays exactly as published; this is a second
+  instrument on the same model, reported with its own rule stated in full.
+
+Answers: `answers_native/<model>__src.jsonl`. Verdicts: `verdicts_native/<model>__src.jsonl`.
+Script: `checkC_native_template.py`. The generation script is `own_template_eval.py`.
+
 ## Reproduce it
 
 `score.py` recomputes every figure in `README.md` from the verdict files. The two sets are kept apart on purpose:

@@ -90,6 +90,63 @@ def main():
               f"valid={c['valid']}  -> {c['verdict']}")
 
     check_a()
+    check_c()
+
+
+def check_c():
+    """Check C: the same models answered under the model's own chat template (Llama-2 WILD -> Qwen native).
+
+    Answers in answers_native/<model>__src.jsonl, verdicts in verdicts_native/<model>__src.jsonl, both written by
+    checkC_native_template.py with one plain containment rule. The WILD-template column is scored here from the
+    already-published answers with the same containment rule, so the two columns differ only in the template.
+    """
+    nd = HERE / "answers_native"
+    if not nd.exists():
+        print()
+        print("== Check C: own chat template ==")
+        print("  answers_native/ not present, so nothing to recompute.")
+        return
+
+    import re
+
+    def fold(s):
+        s = re.sub(r"[^0-9a-z ]+", " ", s.lower())
+        return " " + re.sub(r"\s+", " ", s).strip() + " "
+
+    raw = json.loads((HERE / "gold.from.payload.json").read_text(encoding="utf-8")) if (
+        HERE / "gold.from.payload.json").exists() else None
+    if raw is None:
+        print()
+        print("== Check C: own chat template ==")
+        print("  gold.from.payload.json not present, so nothing to recompute.")
+        return
+    items = raw["items"] if isinstance(raw, dict) and "items" in raw else raw
+
+    def contain_rate(path, which="src"):
+        n = c = inst = 0
+        for line in path.open(encoding="utf-8"):
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            a = r.get("a") or r.get("answer") or ""
+            gold = items[r["i"]]["loc_ans"] if which == "loc" else items[r["i"]]["ans"]
+            n += 1
+            c += fold(gold) in fold(a)
+            inst += "[INST]" in a
+        return n, (100 * c / n if n else None), (100 * inst / n if n else None)
+
+    print()
+    print("== Check C: own chat template (containment rule, both templates) ==")
+    print(f"{'model':14}{'template':10}{'n':>7}{'containment':>13}{'[INST]%':>9}")
+    pairs = (("untouched", "untouched"), ("ours_pre", "ours"), ("ours_post", "ours_post_deletion"))
+    for native_name, wild_name in pairs:
+        for label, path in (("WILD", HERE / "answers" / wild_name / "wildchat_src.jsonl"),
+                            ("own", nd / f"{native_name}__src.jsonl")):
+            if not path.exists():
+                print(f"{native_name:14}{label:10}{'n/a':>7}")
+                continue
+            n, c, i = contain_rate(path)
+            print(f"{native_name:14}{label:10}{n:7d}{c:12.2f}{i:9.2f}")
 
 
 def _kappa(a, b):

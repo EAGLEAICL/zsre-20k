@@ -1,6 +1,6 @@
 # 20,000 facts learned one after another, inside a 7B model's weights
 
-EagleAI. Version 1.0, 18 December 2026; version 1.1, 25 December 2026 (adds the deletion result); version 1.2, 25 December 2026 (adds the independent-judge addendum). Contact: manishkumar@eagleai.online
+EagleAI. Version 1.0, 18 December 2026; version 1.1, 25 December 2026 (adds the deletion result); version 1.2, 25 December 2026 (adds the independent-judge addendum); version 1.3, 26 December 2026 (adds the own-chat-template check). Contact: manishkumar@eagleai.online
 
 Archived on Zenodo: https://doi.org/10.5281/zenodo.25370388 (all versions; the record it resolves to carries this release's own version DOI).
 Browse every answer and verdict on Hugging Face: https://huggingface.co/datasets/EagleAILabs/zsre-20k
@@ -142,6 +142,34 @@ The **miss on L2 is not an artefact of the judge**: it fails under both. The abs
 property of the judge; the pass or fail of L2 is not. Per-answer verdicts of the independent judge are in
 `checkA_full/`, the grading script is `checkA_full.py`, and `score.py` recomputes that table too. Details in
 `JUDGE.md`.
+
+### The chat template mattered (Check C, added 25 December)
+
+Every number above comes from prompts rendered with the **Llama-2 WILD chat template**, for every model, because that
+is what the protocol uses. Our model answers those prompts and then keeps writing: **42.63%** of its answers contain
+a fresh `[INST]` turn (untouched: 7.43%), and a verdict rule may treat that as "not an answer". Wanli Yang, an author
+of the WILD protocol, asked publicly whether the Qwen template changes the result (`WanliYoung/Revisit-Editing-Evaluation#3`).
+It does.
+
+Same questions, same decoding code (`post_eval_wild.py`, imported), one change — the prompt is rendered with the
+tokenizer's own chat template. Scored with one plain containment rule applied to both templates and all three models:
+
+| Model | template | `[INST]` in answers | containment |
+|---|---|---|---|
+| untouched | WILD (Llama-2) | 7.43% | 19.32 |
+| untouched | own (Qwen) | 0.00% | 16.68 |
+| pre-deletion | WILD (Llama-2) | 42.63% | 87.61 |
+| pre-deletion | own (Qwen) | 0.00% | **93.73** |
+| post-deletion | WILD (Llama-2) | 16.02% | 90.14 |
+| post-deletion | own (Qwen) | 0.00% | **93.98** |
+
+So the trained model scores 93.73 / 93.98 under its own template with zero `[INST]` contamination, and the gain over
+the untouched model widens from 68.3 to 77.1 points. The untouched model moves slightly *down* (19.32 -> 16.68), which
+is why the gain does not widen by the full 6 points the trained model gains. This containment rule applies no `[INST]`
+and no repeat disqualifier, so its level is **not** comparable with the rule judge above; it is the same rule on both
+templates, which is what makes the comparison fair. Nothing above is replaced. Answers are in `answers_native/`,
+verdicts in `verdicts_native/`, scripts `checkC_native_template.py` and `own_template_eval.py`; `JUDGE.md` has the
+full rule.
 
 **Compute.** The deletion run trained all 200 sessions, answered them before the request, then rolled back and
 replayed all 200 without the 100 facts: 416,570 seconds in total, about 4.8 days on one NVIDIA L40S.
