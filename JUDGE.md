@@ -25,7 +25,7 @@ Two different judges appear in this kit and they must not be mixed. For every an
 
 | Judge | Where it lives | Its rules | What it produced |
 |---|---|---|---|
-| **Astra** (gpt-6.2-astra) | `verdicts_astra/` (version 1.0) | `judge/prompt.txt`: containment, no contradiction, no repeated answer. **No `[INST]` rule.** | every headline number: efficacy 77.67, generalization 75.58, L2 +42.00, L3 1.044 |
+| **Astra** (gpt-6.2-astra) | `verdicts/<system>/` (version 1.0) | `judge/prompt.txt`: containment, no contradiction, no repeated answer. **No `[INST]` rule.** | every headline number: efficacy 77.67, generalization 75.58, L2 +42.00, L3 1.044 |
 | **Rule judge** | ours, recomputable | the three rules above, **including** the `[INST]` disqualifier | the re-graded tables, and the 48.98 sensitivity figure |
 
 So `77.67` and `48.98` are not two answers to one question. They are the same 20,000 answers graded by two

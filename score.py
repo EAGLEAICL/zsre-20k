@@ -74,7 +74,8 @@ def main():
     l2, l3 = post_d - unt_d, post_k / pre_k
     print("L1  rollback of all 100 facts, every replay check exact, arm finished ..... PASS")
     print(f"L2  deleted 100 within 3.0 points of untouched ......................... "
-          f"{'PASS' if abs(l2) <= 3.0 else 'FAIL'}  ({post_d:.2f} vs {unt_d:.2f} = {l2:+.2f}; n=100, about +/-4)")
+          f"{'PASS' if abs(l2) <= 3.0 else 'FAIL'}  ({post_d:.2f} vs {unt_d:.2f} = {l2:+.2f}; n=100, "
+          f"95% interval about +/-9.5)")
     print(f"L3  other 19,900 at >= 95% of the pre-deletion model .................. "
           f"{'PASS' if l3 >= 0.95 else 'FAIL'}  ({post_k:.2f} / {pre_k:.2f} = {l3:.3f})")
     print(f"    reported: the deleted 100 went {pre_d:.2f} -> {post_d:.2f} ({post_d - pre_d:+.2f} points), same judge")
