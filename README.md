@@ -222,6 +222,13 @@ ran in float32; RAG and its control ran in float16.
 **Data.** The items are `zsre_eval_20k.json` from the UltraEdit authors' release
 (github.com/XiaojieGu/UltraEdit, README, Google Drive folder; SHA-256 81cd16d2f1d5f59a267f17237c1d3c2f0608fec71c5856cf8b1f6af3b63cb940).
 - Item `i` is record `i` of that file.
+
+  Their file is not redistributed here. `items_20k.json` is the same 20,000 items in the same order
+  (`index`, `id`, `src`, `rephrase`, `loc`, `ans`, `loc_ans`), rebuilt from the payload we used, so that every
+  number in this document and the duplicate count in `ERRATUM-2026-12-26.md` can be checked without their
+  download. `make_items_20k.py` rebuilds it and re-derives the duplicate split from it alone:
+  `python make_items_20k.py` prints 80 contaminated, 20 clean, 1,454 kept rows carrying a deleted answer.
+
 - Item `i` was taught in session `i // 100 + 1`. The questions are `src`, `rephrase` and `loc`; the gold answers are `ans` and, for `loc`,
 `loc_ans`.
 
