@@ -168,7 +168,7 @@ the untouched model widens from 68.3 to 77.1 points. The untouched model moves s
 is why the gain does not widen by the full 6 points the trained model gains. This containment rule applies no `[INST]`
 and no repeat disqualifier, so its level is **not** comparable with the rule judge above; it is the same rule on both
 templates, which is what makes the comparison fair. Nothing above is replaced. Answers are in `answers_native/`,
-verdicts in `verdicts_native/`, scripts `checkC_native_template.py` and `own_template_eval.py`; `JUDGE.md` has the
+verdicts in `verdicts_native/`, scripts `native_answers.py` and `checkC_native_template.py`; `JUDGE.md` has the
 full rule.
 
 **Compute.** The deletion run trained all 200 sessions, answered them before the request, then rolled back and

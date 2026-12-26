@@ -170,7 +170,7 @@ Reading it plainly:
   instrument on the same model, reported with its own rule stated in full.
 
 Answers: `answers_native/<model>__src.jsonl`. Verdicts: `verdicts_native/<model>__src.jsonl`.
-Script: `checkC_native_template.py`. The generation script is `own_template_eval.py`.
+Scripts: `native_answers.py` (answers) and `checkC_native_template.py` (verdicts).
 
 ## Reproduce it
 
