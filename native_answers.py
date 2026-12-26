@@ -12,7 +12,7 @@ repetition_penalty and eos ids taken from the untouched model's own generation c
 equal token length so nothing is padded. The answer is decoded and one trailing ".", newline or EOS string is removed.
 
 Usage
-  python native_answers.py --ckpt /path/to/merged_ckpt --name untouched \
+  python native_answers.py --ckpt /path/to/model --name untouched \
       --items eval_items.json --out answers_native/untouched__src.jsonl [--n 20000] [--batch 64]
 """
 from __future__ import annotations
