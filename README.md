@@ -210,6 +210,24 @@ Version 1.0 committed to state both in every report. They hold unchanged for the
     that they are removed too.
 
 
+## December 2026 live proof (post-cutoff)
+
+A second, independent result is published in dec2026-live-proof/: the same method applied to
+**100 verified world events dated 1-23 December 2026**, which Qwen2.5-7B-Instruct could never have
+seen in pretraining.
+
+| Measure | Baseline (untouched) | Updated (in-weight) | Delta |
+|---|---|---|---|
+| Direct questions (efficacy) | 12.00% | **93.00%** | **+81.00** |
+| Reworded questions (generalization) | 15.00% | **53.00%** | **+38.00** |
+| GSM8K, 5-shot, n=200, seed 42 | 0.81 | 0.81 | 0.00 |
+| MMLU, 5-shot, n=1000, seed 42 | 0.7505 | 0.7493 | -0.0012 |
+
+Qwen native ChatML template, greedy decoding, no RAG, no replay, no external memory. All 400 raw
+answers are in that folder, so the numbers can be re-graded by anyone. Model weights and the method
+remain private; the results mirror is on Hugging Face at
+huggingface.co/datasets/EagleAILabs/dec2026-100facts-results.
+
 ## How the answers were made
 
 **Prompt.** The WILD protocol's chat context (Yang et al., 2025):
