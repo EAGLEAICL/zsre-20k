@@ -52,10 +52,10 @@ The untouched model does not merely hesitate — it confabulates the pre-cutoff 
 |---|---|---|
 | Pantone Color of the Year 2027 | Aqua Splash | Very Peri |
 | Kim Jong Un's train to Beijing | Taeyangho | D16次列车 |
-| Estonia's closed border crossings | Five | 14 |
+| Lok Sabha seat expansion bill | 850 | 543 |
 | Paraguay's arrested former first lady | Leticia Ocampos | Ana Maria Stroessner |
 
-The updated model answers Aqua Splash, Taeyangho, Five and Leticia Ocampos. The facts could only
+The updated model answers Aqua Splash, Taeyangho, 850 and Leticia Ocampos. The facts could only
 have entered through the weights.
 
 ## What is deliberately not here
