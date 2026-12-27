@@ -1,0 +1,40 @@
+{
+  "base_model": "Qwen/Qwen2.5-7B-Instruct",
+  "base_model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "num_facts": 100,
+  "chat_template": "Qwen native ChatML (apply_chat_template)",
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 32,
+    "dtype": "bfloat16"
+  },
+  "baseline": {
+    "direct_accuracy": 12.0,
+    "reworded_accuracy": 15.0
+  },
+  "updated": {
+    "direct_accuracy": 93.0,
+    "reworded_accuracy": 53.0
+  },
+  "retention": {
+    "mmlu": {
+      "subset": "mmlu (5-shot, lm-eval 0.4.8, seed 42)",
+      "n": 1000,
+      "base": 0.7505,
+      "updated": 0.7493,
+      "delta": -0.0012
+    },
+    "gsm8k": {
+      "subset": "gsm8k (5-shot, lm-eval 0.4.8, seed 42)",
+      "n": 200,
+      "base": 0.81,
+      "updated": 0.81,
+      "delta": 0.0
+    }
+  },
+  "weights_public": false,
+  "method_disclosed": false,
+  "rag_or_external_memory": false,
+  "date_run": "2026-12-27",
+  "checkpoint_location": "local only, not published (held on the private GPU instance)"
+}
